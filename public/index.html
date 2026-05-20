@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Neo Markets</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="/socket.io/socket.io.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+
+            background: #020617;
+
+            color: #fff;
+
+            font-family: 'Inter', sans-serif;
+
+            overflow-x: hidden;
+        }
+
+        /* TOP TICKER */
+
+        .top-strip {
+
+            height: 34px;
+
+            background: #081120;
+
+            border-bottom:
+                1px solid rgba(255, 255, 255, 0.05);
+
+            display: flex;
+
+            align-items: center;
+
+            overflow: hidden;
+        }
+
+        .ticker {
+
+            display: flex;
+
+            gap: 34px;
+
+            white-space: nowrap;
+
+            animation: ticker 45s linear infinite;
+        }
+
+        @keyframes ticker {
+
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .ticker-item {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            padding-left: 18px;
+
+            font-size: 11px;
+
+            font-weight: 700;
+        }
+
+        .up {
+            color: #10b981;
+        }
+
+        .down {
+            color: #ef4444;
+        }
+
+        /* MAIN */
+
+        .main {
+
+            display: grid;
+
+            grid-template-columns: 1fr 300px;
+
+            min-height: 100vh;
+        }
+
+        .left {
+
+            padding: 14px;
+        }
+
+        .right {
+
+            background: #081120;
+
+            border-left:
+                1px solid rgba(255, 255, 255, 0.05);
+
+            padding: 14px;
+        }
+
+        /* HEADER */
+
+        .header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 16px;
+        }
+
+        .logo h1 {
+
+            font-size: 24px;
+
+            font-weight: 800;
+        }
+
+        .logo p {
+
+            color: #94a3b8;
+
+            font-size: 11px;
+
+            margin-top: 4px;
+        }
+
+        .live {
+
+            background:
+                rgba(16, 185, 129, 0.12);
+
+            border:
+                1px solid rgba(16, 185, 129, 0.25);
+
+            color: #10b981;
+
+            padding: 7px 14px;
+
+            border-radius: 999px;
+
+            font-size: 11px;
+
+            font-weight: 700;
+        }
+
+        /* TABS */
+
+        .tabs {
+
+            display: flex;
+
+            gap: 10px;
+
+            margin-bottom: 16px;
+        }
+
+        .tab-btn {
+
+            background: #0f172a;
+
+            border: none;
+
+            color: #94a3b8;
+
+            padding: 8px 13px;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            position: relative;
+        }
+
+        .tab-btn.active {
+
+            color: white;
+        }
+
+        .tab-btn.active::after {
+
+            content: '';
+
+            position: absolute;
+
+            left: 12px;
+
+            bottom: -5px;
+
+            width: calc(100% - 24px);
+
+            height: 3px;
+
+            background: #2563eb;
+
+            border-radius: 999px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* MARKET GRID */
+
+        .market-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+
+            gap: 12px;
+        }
+
+        .market-card {
+
+            background: #081120;
+
+            border:
+                1px solid rgba(255, 255, 255, 0.05);
+
+            border-radius: 12px;
+
+            padding: 10px;
+        }
+
+        .market-top {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 8px;
+        }
+
+        .market-name {
+
+            font-size: 11px;
+
+            color: #94a3b8;
+
+            font-weight: 700;
+        }
+
+        .market-percent {
+
+            font-size: 11px;
+
+            font-weight: 700;
+        }
+
+        .market-price {
+
+            font-size: 16px;
+
+            font-weight: 800;
+
+            margin-bottom: 8px;
+        }
+
+        .market-change {
+
+            font-size: 12px;
+
+            font-weight: 700;
+        }
+
+        /* BOTTOM SECTION */
+
+        .bottom-layout {
+
+            margin-top: 16px;
+
+            display: grid;
+
+            grid-template-columns: 280px 1fr;
+
+            gap: 12px;
+        }
+
+        /* BIG GIF */
+
+        .sentiment-box {
+
+            background: #081120;
+
+            border:
+                1px solid rgba(255, 255, 255, 0.05);
+
+            border-radius: 12px;
+
+            min-height: 320px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 14px;
+        }
+
+        .sentiment-box img {
+
+            width: 170px;
+
+            border-radius: 12px;
+
+            margin-bottom: 12px;
+        }
+
+        .sentiment-box h2 {
+
+            font-size: 20px;
+
+            font-weight: 800;
+
+            text-align: center;
+        }
+
+        /* SECTORS */
+
+        .sector-wrapper {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 12px;
+        }
+
+        .sector-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 12px;
+        }
+
+        .sector-card {
+
+            background: #081120;
+
+            border:
+                1px solid rgba(255, 255, 255, 0.05);
+
+            border-radius: 12px;
+
+            overflow: hidden;
+        }
+
+        .sector-title {
+
+            background: #111827;
+
+            padding: 10px;
+
+            text-align: center;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            border-bottom:
+                1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sector-content {
+
+            min-height: 135px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 12px;
+        }
+
+        .sector-logo {
+
+            width: 44px;
+
+            height: 44px;
+
+            background: white;
+
+            border-radius: 10px;
+
+            padding: 6px;
+        }
+
+        .sector-stock {
+
+            font-size: 18px;
+
+            font-weight: 800;
+
+            text-align: center;
+        }
+
+        /* MINI GRID */
+
+        .mini-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 12px;
+        }
+
+        .mini-card {
+
+            background: #081120;
+
+            border:
+                1px solid rgba(255, 255, 255, 0.05);
+
+            border-radius: 12px;
+
+            min-height: 150px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+        }
+
+        .mini-gif {
+
+            width: 90px;
+
+            border-radius: 10px;
+        }
+
+        /* ADS */
+
+        .ad-box {
+
+            background: #0f172a;
+
+            border:
+                1px solid rgba(255, 255, 255, 0.05);
+
+            border-radius: 12px;
+
+            overflow: hidden;
+
+            margin-bottom: 14px;
+        }
+
+        .ad-label {
+
+            padding: 8px 10px;
+
+            font-size: 10px;
+
+            color: #64748b;
+
+            border-bottom:
+                1px solid rgba(255, 255, 255, 0.04);
+
+            text-transform: uppercase;
+        }
+
+        .ad-placeholder {
+
+            height: 250px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            color: #94a3b8;
+
+            font-size: 13px;
+
+            font-weight: 700;
+        }
+
+        /* BREAKING */
+
+        .breaking-box {
+
+            background: #0f172a;
+
+            border:
+                1px solid rgba(255, 255, 255, 0.05);
+
+            border-radius: 12px;
+
+            overflow: hidden;
+
+            max-height: 250px;
+        }
+
+        .breaking-title {
+
+            padding: 12px;
+
+            font-size: 15px;
+
+            font-weight: 800;
+
+            border-bottom:
+                1px solid rgba(255, 255, 255, 0.05);
+
+            background: #111827;
+        }
+
+        .breaking-lines {
+
+            padding: 8px;
+        }
+
+        .breaking-line {
+
+            padding: 8px;
+
+            background: #111827;
+
+            border-radius: 8px;
+
+            font-size: 11px;
+
+            line-height: 1.4;
+
+            margin-bottom: 6px;
+
+            color: #e2e8f0;
+        }
+
+        .breaking-line:last-child {
+            margin-bottom: 0;
+        }
+
+        /* MOBILE */
+
+        @media(max-width:1100px) {
+
+            .bottom-layout {
+
+                grid-template-columns: 1fr;
+            }
+
+            .sector-grid {
+
+                grid-template-columns: 1fr;
+            }
+
+            .mini-grid {
+
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:980px) {
+
+            .main {
+                grid-template-columns: 1fr;
+            }
+
+            .right {
+
+                border-left: none;
+
+                border-top:
+                    1px solid rgba(255, 255, 255, 0.05);
+            }
+        }
+
+        @media(max-width:700px) {
+
+            .market-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- TOP TICKER -->
+
+    <div class="top-strip">
+
+        <div class="ticker" id="topTicker"></div>
+
+    </div>
+
+    <!-- MAIN -->
+
+    <div class="main">
+
+        <!-- LEFT -->
+
+        <div class="left">
+
+            <!-- HEADER -->
+
+            <div class="header">
+
+                <div class="logo">
+
+                    <h1>Neo Markets</h1>
+
+                    <p>
+                        Compact CNBC Style Dashboard
+                    </p>
+
+                </div>
+
+                <div class="live">
+
+                    ● LIVE
+
+                </div>
+
+            </div>
+
+            <!-- TABS -->
+
+            <div class="tabs">
+
+                <button class="tab-btn active" onclick="openTab('stocks',this)">
+
+                    Index Stocks
+
+                </button>
+
+                <button class="tab-btn" onclick="openTab('metals',this)">
+
+                    Metals
+
+                </button>
+
+                <button class="tab-btn" onclick="openTab('crypto',this)">
+
+                    Cryptos
+
+                </button>
+
+                <button class="tab-btn" onclick="openTab('currency',this)">
+
+                    Currency
+
+                </button>
+
+            </div>
+
+            <!-- STOCKS -->
+
+            <div id="stocks" class="tab-content active">
+
+                <div class="market-grid" id="stocks-grid"></div>
+
+            </div>
+
+            <!-- METALS -->
+
+            <div id="metals" class="tab-content">
+
+                <div class="market-grid" id="metals-grid"></div>
+
+            </div>
+
+            <!-- CRYPTO -->
+
+            <div id="crypto" class="tab-content">
+
+                <div class="market-grid" id="crypto-grid"></div>
+
+            </div>
+
+            <!-- CURRENCY -->
+
+            <div id="currency" class="tab-content">
+
+                <div class="market-grid" id="currency-grid"></div>
+
+            </div>
+
+            <!-- BOTTOM -->
+
+            <div class="bottom-layout">
+
+                <!-- BIG GIF -->
+
+                <div class="sentiment-box">
+
+                    <img src="https://media.tenor.com/4YjPqgX9g6AAAAAM/bull-market.gif">
+
+                    <h2>
+
+                        Market Sentiment
+
+                    </h2>
+
+                </div>
+
+                <!-- RIGHT SIDE -->
+
+                <div class="sector-wrapper">
+
+                    <!-- TOP -->
+
+                    <div class="sector-grid">
+
+                        <div class="sector-card">
+
+                            <div class="sector-title">
+                                Banking
+                            </div>
+
+                            <div class="sector-content">
+
+                                <img src="https://logo.clearbit.com/axisbank.com" class="sector-logo">
+
+                                <div class="sector-stock">
+                                    AXIS
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="sector-card">
+
+                            <div class="sector-title">
+                                IT
+                            </div>
+
+                            <div class="sector-content">
+
+                                <img src="https://logo.clearbit.com/tcs.com" class="sector-logo">
+
+                                <div class="sector-stock">
+                                    TCS
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="sector-card">
+
+                            <div class="sector-title">
+                                POWER
+                            </div>
+
+                            <div class="sector-content">
+
+                                <img src="https://logo.clearbit.com/adanipower.com" class="sector-logo">
+
+                                <div class="sector-stock">
+                                    ADANI POWER
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- BOTTOM -->
+
+                    <div class="mini-grid">
+
+                        <div class="mini-card">
+
+                            <img src="https://media.tenor.com/4YjPqgX9g6AAAAAM/bull-market.gif" class="mini-gif">
+
+                        </div>
+
+                        <div class="mini-card">
+
+                            <img src="https://media.tenor.com/0dLJX6Y9hM0AAAAM/bear-market.gif" class="mini-gif">
+
+                        </div>
+
+                        <div class="mini-card">
+
+                            <img src="https://media.tenor.com/4YjPqgX9g6AAAAAM/bull-market.gif" class="mini-gif">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT -->
+
+        <div class="right">
+
+            <!-- ADS -->
+
+            <div class="ad-box">
+
+                <div class="ad-label">
+
+                    Advertisement
+
+                </div>
+
+                <div class="ad-placeholder">
+
+                    300 × 250 Google AdSense
+
+                </div>
+
+            </div>
+
+            <!-- BREAKING -->
+
+            <div class="breaking-box">
+
+                <div class="breaking-title">
+
+                    🔴 BREAKING NEWS
+
+                </div>
+
+                <div class="breaking-lines">
+
+                    <div class="breaking-line">
+                        • Bitcoin volatility rises before Fed announcement
+                    </div>
+
+                    <div class="breaking-line">
+                        • Foreign investors continue buying Indian equities
+                    </div>
+
+                    <div class="breaking-line">
+                        • Gold remains stable amid global uncertainty
+                    </div>
+
+                    <div class="breaking-line">
+                        • Banking stocks push NIFTY near all-time highs
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const socket = io();
+
+        const markets = {
+
+            stocks: [
+                'nifty',
+                'sensex',
+                'banknifty',
+                'giftnifty'
+            ],
+
+            metals: [
+                'gold',
+                'silver',
+                'copper'
+            ],
+
+            crypto: [
+                'btc',
+                'eth',
+                'xrp',
+                'doge'
+            ],
+
+            currency: [
+                'usd',
+                'gbp',
+                'eur',
+                'kwd'
+            ]
+        };
+
+        function createCard(name, data) {
+
+            const positive =
+                !String(data.change)
+                    .includes('-');
+
+            return `
+
+                <div class="market-card">
+
+                    <div class="market-top">
+
+                        <div class="market-name">
+
+                            ${name.toUpperCase()}
+
+                        </div>
+
+                        <div class="market-percent ${positive ? 'up' : 'down'
+                }">
+
+                            ${data.percent}
+
+                        </div>
+
+                    </div>
+
+                    <div class="market-price">
+
+                        ${data.price}
+
+                    </div>
+
+                    <div class="market-change ${positive ? 'up' : 'down'
+                }">
+
+                        ${data.change}
+
+                    </div>
+
+                </div>
+
+            `;
+        }
+
+        function renderMarkets(data) {
+
+            document
+                .getElementById('stocks-grid')
+                .innerHTML =
+
+                markets.stocks
+                    .map(key =>
+                        createCard(key, data[key])
+                    ).join('');
+
+            document
+                .getElementById('metals-grid')
+                .innerHTML =
+
+                markets.metals
+                    .map(key =>
+                        createCard(key, data[key])
+                    ).join('');
+
+            document
+                .getElementById('crypto-grid')
+                .innerHTML =
+
+                markets.crypto
+                    .map(key =>
+                        createCard(key, data[key])
+                    ).join('');
+
+            document
+                .getElementById('currency-grid')
+                .innerHTML =
+
+                markets.currency
+                    .map(key =>
+                        createCard(key, data[key])
+                    ).join('');
+
+            document
+                .getElementById('topTicker')
+                .innerHTML =
+
+                Object.entries(data)
+                    .map(([key, val]) => `
+
+                    <div class="ticker-item">
+
+                        <span>
+                            ${key.toUpperCase()}
+                        </span>
+
+                        <span>
+                            ${val.price}
+                        </span>
+
+                        <span class="${String(val.change)
+                            .includes('-')
+                            ? 'down'
+                            : 'up'
+                        }">
+
+                            ${val.percent}
+
+                        </span>
+
+                    </div>
+
+                `).join('');
+        }
+
+        function openTab(tabId, btn) {
+
+            document
+                .querySelectorAll('.tab-content')
+                .forEach(tab => {
+
+                    tab.classList.remove('active');
+
+                });
+
+            document
+                .querySelectorAll('.tab-btn')
+                .forEach(button => {
+
+                    button.classList.remove('active');
+
+                });
+
+            document
+                .getElementById(tabId)
+                .classList.add('active');
+
+            btn.classList.add('active');
+        }
+
+        socket.on(
+            'market-update',
+            renderMarkets
+        );
+
+    </script>
+
+</body>
+
+</html>
